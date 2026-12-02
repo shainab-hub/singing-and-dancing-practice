@@ -14,6 +14,7 @@ class State:
     goal_activity: str 
     goal_frequency: int 
     goal_duration: int
+    goal_start_index: int
     
 @dataclass
 class PracticeActivity:
@@ -64,7 +65,7 @@ def home_page(state: State) -> Page:
     Takes in the current state and returns the home page showing the welcome box and the three buttons.
     """
     welcome_box = Div(
-        Header("Welcome to the Practice Planner!"),
+        Header("🎤 Welcome to the Practice Planner!💃"),
         "Build practice schedules for singing and dancing, and track your goals.",
     )
     welcome_box = change_background_color(welcome_box, "#fdf2f8")
@@ -74,9 +75,9 @@ def home_page(state: State) -> Page:
 
     return Page(state, [
         welcome_box,
-        style_button(Button("Create a practice schedule", create_schedule)),
-        style_button(Button("Set my goals", set_new_goal)),
-        style_button(Button("View my progress", view_progress)),
+        style_button(Button("🎵 Create a practice schedule", create_schedule)),
+        style_button(Button("🎯 Set my goals", set_new_goal)),
+        style_button(Button("📈 View my progress", view_progress)),
     ])
 
 @route
@@ -110,8 +111,8 @@ def create_schedule_page(state: State) -> Page:
         style_card(Div("How much time do you have (in minutes)?",
                        SelectBox("available_minutes", ["15", "30", "45", "60"], str(state.available_minutes)))),
 
-        style_button(Button("Back home", back_home)),
-        style_button(Button("Generate my schedule", generate_schedule)),
+        style_button(Button("🏠 Back home", back_home)),
+        style_button(Button("🎵 Generate my schedule", generate_schedule)),
     ])
 
 @route
@@ -179,15 +180,20 @@ def schedule_page(state: State) -> Page:
     listed with how long to spend on that activity. It also has check boxes to check off the activities when they are
     completed. It has two buttons.
     """
-    content = [style_title(Div(Header("Your Practice Schedule")))]
+    content = [style_title(Div(Header("🎶 Your Practice Schedule 🩰"))),
+               style_card(Div("Here is your practice plan. Work through each activity in order, "
+                              "and check the box next to each one when you finish it. "
+                              "When you're done, click 'Save completed session' to record your practice, "
+                              "or 'View my progress' to see your stats.")),
+               ]
 
     for i in range(len(state.practice_schedule)):
         activity = state.practice_schedule[i]
         label = activity.activity_name + " (" + str(activity.duration) + " minutes)"
         content.append(style_card(Div(label, CheckBox("activity_" + str(i), activity.completed))))
 
-    content.append(style_button(Button("Save completed session", save_completed_session)))
-    content.append(style_button(Button("View my progress", view_progress)))
+    content.append(style_button(Button("🎵 Save completed session", save_completed_session)))
+    content.append(style_button(Button("📈 View my progress", view_progress)))
 
     return Page(state, content)
 
@@ -238,6 +244,19 @@ def count_sessions(state: State, activity_type: str) -> int:
             count = count + 1
     return count
 
+def count_goal_sessions(state: State, activity_type: str) -> int:
+    """
+    Counts the number of goal sessions so that the number of sessions
+    practiced toward a goal only increases when the session was for that
+    acitivity type and after the goal was created.
+    """
+    count = 0
+    for i in range(state.goal_start_index, len(state.practice_sessions)):
+        session = state.practice_sessions[i]
+        if session.activity_type == activity_type or session.activity_type == "Both":
+            count = count + 1
+    return count
+
 
 def progress_page(state: State) -> Page:
     """
@@ -261,14 +280,14 @@ def progress_page(state: State) -> Page:
     else:
         goal_text = state.practice_goal + " (" + state.goal_activity + ")"
         target = state.goal_frequency * state.goal_duration
-        done = count_sessions(state, state.goal_activity)
+        done = count_goal_sessions(state, state.goal_activity)
         if done >= target:
             goal_status = "Status: Completed!"
         else:
             goal_status = "Status: In progress (" + str(done) + " of " + str(target) + " sessions)"
 
     return Page(state, [
-        style_title(Div(Header("Your Progress"))),
+        style_title(Div(Header("🏆 Your Progress 🏆"))),
 
         style_card(Div(Header("Practice Goal", 2), goal_text, LineBreak(), goal_status)),
         style_card(Div(Header("Practice Statistics", 2),
@@ -278,8 +297,8 @@ def progress_page(state: State) -> Page:
                        "Singing sessions: " + str(singing_sessions), LineBreak(),
                        "Dancing sessions: " + str(dancing_sessions))),
 
-        style_button(Button("Create new schedule", create_schedule)),
-        style_button(Button("Back home", back_home)),
+        style_button(Button("🎵 Create new schedule", create_schedule)),
+        style_button(Button("🏠 Back home", back_home)),
     ])
 
 @route
@@ -297,7 +316,7 @@ def goal_setting_page(state: State) -> Page:
     the user wants to work toward this goal.
     """
     return Page(state, [
-        style_title(Div(Header("Set My Goals"))),
+        style_title(Div(Header("🌟 Set My Goals 🌟"))),
 
         style_card(Div("What is your goal?",
                        TextBox("practice_goal", state.practice_goal))),
@@ -312,8 +331,8 @@ def goal_setting_page(state: State) -> Page:
                        SelectBox("goal_duration", ["1", "2", "3", "4"], str(state.goal_duration)))),
 
         "\n",
-        style_button(Button("Save my goal", save_goal)),
-        style_button(Button("Back home", back_home)),
+        style_button(Button("🎯 Save my goal", save_goal)),
+        style_button(Button("🏠 Back home", back_home)),
     ])
 
 @route
@@ -327,6 +346,7 @@ def save_goal(state: State, practice_goal: str, goal_activity: str,
     state.goal_activity = goal_activity
     state.goal_frequency = goal_frequency
     state.goal_duration = goal_duration
+    state.goal_start_index = len(state.practice_sessions)
 
     return progress_page(state)
 
@@ -366,13 +386,14 @@ singing_session = PracticeActivity("Practice Session", "Singing", "Beginner", 15
 dancing_session = PracticeActivity("Practice Session", "Dancing", "Beginner", 30, True)
 both_session = PracticeActivity("Practice Session", "Both", "Beginner", 45, True)
 
-no_sessions = State("Singing", "Beginner", 15, [], [], [], "", "Singing", 1, 1)
+no_sessions = State("Singing", "Beginner", 15, [], [], [], "", "Singing", 1, 1, 0)
 mixed_sessions = State("Singing", "Beginner", 15, [], [],
-                       [singing_session, dancing_session], "", "Singing", 1, 1)
+                       [singing_session, dancing_session], "", "Singing", 1, 1, 0)
 with_both = State("Singing", "Beginner", 15, [], [],
-                  [singing_session, both_session], "", "Singing", 1, 1)
+                  [singing_session, both_session], "", "Singing", 1, 1, 0)
 mostly_dancing = State("Singing", "Beginner", 15, [], [],
-                       [dancing_session, dancing_session, both_session], "", "Singing", 1, 1)
+                       [dancing_session, dancing_session, both_session], "", "Singing", 1, 1, 0)
+after_goal = State("Singing", "Beginner", 15, [], [], [singing_session, dancing_session, singing_session], "Sing better", "Singing", 1, 1, 2) 
 
 assert_equal(count_sessions(no_sessions, "Singing"), 0)
 assert_equal(count_sessions(mixed_sessions, "Singing"), 1)
@@ -381,6 +402,9 @@ assert_equal(count_sessions(with_both, "Singing"), 2)
 assert_equal(count_sessions(with_both, "Dancing"), 1)
 assert_equal(count_sessions(mostly_dancing, "Dancing"), 3)
 assert_equal(count_sessions(mostly_dancing, "Singing"), 1)
+assert_equal(count_goal_sessions(after_goal, "Singing"), 1)
+assert_equal(count_goal_sessions(after_goal, "Dancing"), 0)
+
 
 add_website_css("body", "background-color: #fdf2f8;")
 set_site_information(
@@ -396,4 +420,4 @@ set_site_information(
 set_website_title("Practice Planner")
 set_website_framed(False)
 hide_debug_information()
-start_server(State("Singing", "Beginner", 15, [], [], [], "", "Singing", 1, 1))
+start_server(State("Singing", "Beginner", 15, [], [], [], "", "Singing", 1, 1, 0))
