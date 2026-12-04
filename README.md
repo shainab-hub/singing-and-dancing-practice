@@ -23,7 +23,7 @@ A website built with the Drafter library that creates practice schedules for sin
   4. Click "Set my goals" to enter a goal, then check the progress page to see      how you're doing.
  
   ## Project Files
-  planning files = "CS1 Final Project 0_ Pick a Problem.pdf", "CS1 Final Project 1_ Design.pdf",
+  planning files: "CS1 Final Project 0_ Pick a Problem.pdf", "CS1 Final Project 1_ Design.pdf",
   "CS1 Final Project 2_ Dev & Deploy.pdf", "CS1 Final Project 3_Feedback.pdf", "CS1 Final Project 4_Update.pdf",
   "LLM Conversation for Updating Code.pdf"
  
