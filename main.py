@@ -416,6 +416,7 @@ set_site_information(
     ],
     planning = ["CS1 Final Project 0_ Pick a Problem.pdf", "CS1 Final Project 1_ Design.pdf", "CS1 Final Project 2_ Dev & Deploy.pdf"],
     links = ["https://github.com/shainab-hub/singing-and-dancing-practice"]
+    video = ["https://drive.google.com/file/d/1_ci4ZZSTVgGTIyjWHP8zj2NEmzS7TXNQ/view?usp=drive_link"]
 )
 set_website_title("Practice Planner")
 set_website_framed(False)
